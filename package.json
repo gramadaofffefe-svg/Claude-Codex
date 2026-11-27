@@ -1,0 +1,16 @@
+{
+  "name": "forja",
+  "version": "0.1.0",
+  "description": "Forja - agente de codificacao multi-IA com historico, MCP, conectores personalizados e ponte Termux, empacotado como APK Android via Capacitor.",
+  "private": true,
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

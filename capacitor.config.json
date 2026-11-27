@@ -1,0 +1,9 @@
+{
+  "appId": "com.forja.agent",
+  "appName": "Forja",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
