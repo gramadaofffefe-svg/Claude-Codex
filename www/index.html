@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>Forja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <aside id="sidebar">
+      <div class="brand">
+        <span class="brand-mark">F</span>
+        <span class="brand-name">Forja</span>
+      </div>
+
+      <button id="btn-new-session" class="side-action">+ Nova sessão</button>
+
+      <div class="side-section">
+        <h3>Sessões</h3>
+        <div id="session-list" class="session-list"></div>
+      </div>
+
+      <div class="side-section">
+        <h3>Papel do agente</h3>
+        <select id="select-role" class="select-input"></select>
+      </div>
+
+      <div class="side-section">
+        <h3>Projeto</h3>
+        <select id="select-project" class="select-input">
+          <option value="">(nenhum)</option>
+        </select>
+        <button id="btn-new-project" class="side-action ghost" style="margin-top:6px;">+ Novo projeto</button>
+      </div>
+
+      <div class="side-section">
+        <h3>Modo</h3>
+        <label class="toggle-row">
+          <span>Plan Mode</span>
+          <input type="checkbox" id="toggle-plan-mode" />
+        </label>
+        <p class="side-hint">No Plan Mode o agente só lê e planeja — não escreve arquivos nem executa comandos até você aprovar.</p>
+      </div>
+
+      <div class="side-section">
+        <h3>Ferramentas</h3>
+        <button id="btn-connectors" class="side-action ghost">Conectores</button>
+        <button id="btn-mcp" class="side-action ghost">Servidores MCP</button>
+        <button id="btn-settings" class="side-action ghost">Provedores de IA</button>
+        <button id="btn-permissions" class="side-action ghost">Permissões / Sandbox</button>
+        <button id="btn-hooks" class="side-action ghost">Hooks</button>
+        <button id="btn-marketplace" class="side-action ghost">Marketplace</button>
+      </div>
+
+      <div class="side-section">
+        <h3>Comandos rápidos</h3>
+        <p class="side-hint">Digite no chat: /security-review, /code-review, /deep-research, /insights, /team-onboarding, /dataviz, /plan, /pipeline, /compete, /negotiate</p>
+      </div>
+    </aside>
+
+    <main id="chat-pane">
+      <div id="status-line">
+        <span id="status-provider">gemini · gemini-2.0-flash</span>
+        <span id="status-dot" class="dot dot-idle"></span>
+        <span id="status-text">pronto</span>
+      </div>
+
+      <div id="messages"></div>
+
+      <form id="composer">
+        <textarea id="input-text" rows="1" placeholder="Peça algo ao Forja…"></textarea>
+        <button type="submit" id="btn-send">Enviar</button>
+      </form>
+    </main>
+
+  </div>
+
+  <!-- Modal: Provedores de IA -->
+  <dialog id="modal-settings">
+    <h2>Provedores de IA</h2>
+    <p class="modal-hint">Cada provedor guarda sua própria chave, só neste aparelho.</p>
+    <div id="provider-form-list"></div>
+    <div class="modal-actions">
+      <button id="btn-close-settings" class="ghost">Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Modal: Conectores personalizados -->
+  <dialog id="modal-connectors">
+    <h2>Conectores personalizados</h2>
+    <p class="modal-hint">Um conector descreve uma API HTTP como ferramenta que o agente pode chamar.</p>
+    <div id="connector-list"></div>
+    <details class="connector-new">
+      <summary>+ Adicionar conector</summary>
+      <textarea id="connector-json" rows="10" placeholder='{"name":"clima","description":"Consulta previsão do tempo","baseUrl":"https://api.exemplo.com","authHeader":"","endpoints":[{"name":"previsao","method":"GET","path":"/forecast","params":{"cidade":"string"}}]}'></textarea>
+      <button id="btn-save-connector">Salvar conector</button>
+    </details>
+    <div class="modal-actions">
+      <button id="btn-close-connectors" class="ghost">Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Modal: Servidores MCP -->
+  <dialog id="modal-mcp">
+    <h2>Servidores MCP</h2>
+    <p class="modal-hint">Endereço HTTP de um servidor MCP. O Forja lista e chama as ferramentas dele automaticamente.</p>
+    <div id="mcp-list"></div>
+    <div class="mcp-new">
+      <input id="mcp-url" placeholder="https://meu-servidor-mcp.exemplo.com" />
+      <button id="btn-save-mcp">Adicionar</button>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-close-mcp" class="ghost">Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Modal: Permissões / Sandbox -->
+  <dialog id="modal-permissions">
+    <h2>Permissões / Sandbox</h2>
+    <p class="modal-hint">Sandbox Mode restringe o agente a só mexer nas pastas listadas abaixo.</p>
+    <label class="toggle-row">
+      <span>Sandbox Mode ativo</span>
+      <input type="checkbox" id="toggle-sandbox" />
+    </label>
+    <label style="display:block;margin-top:10px;font-size:13px;color:var(--text-dim);">Pastas permitidas (uma por linha)</label>
+    <textarea id="sandbox-paths" rows="4"></textarea>
+    <label style="display:block;margin-top:10px;font-size:13px;color:var(--text-dim);">Padrões de comando bloqueados (um por linha)</label>
+    <textarea id="sandbox-blocked" rows="3"></textarea>
+    <div class="modal-actions">
+      <button id="btn-save-permissions" class="ghost">Salvar</button>
+      <button id="btn-close-permissions" class="ghost">Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Modal: Hooks -->
+  <dialog id="modal-hooks">
+    <h2>Hooks</h2>
+    <p class="modal-hint">Dispara uma chamada HTTP ou um comando quando um evento acontece.</p>
+    <div id="hooks-list"></div>
+    <details class="connector-new">
+      <summary>+ Adicionar hook</summary>
+      <select id="hook-event" class="select-input">
+        <option value="session_start">session_start</option>
+        <option value="before_shell">before_shell</option>
+        <option value="after_shell">after_shell</option>
+        <option value="task_done">task_done</option>
+      </select>
+      <select id="hook-type" class="select-input">
+        <option value="http">http</option>
+        <option value="shell">shell</option>
+      </select>
+      <input id="hook-target" placeholder="URL (http) ou comando (shell, use {{payload}})" style="width:100%;margin-top:6px;padding:8px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);" />
+      <button id="btn-save-hook" style="margin-top:8px;">Salvar hook</button>
+    </details>
+    <div class="modal-actions">
+      <button id="btn-close-hooks" class="ghost">Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Modal: Marketplace -->
+  <dialog id="modal-marketplace">
+    <h2>Marketplace</h2>
+    <p class="modal-hint">Exporte seus papéis/conectores/MCP num arquivo, ou importe um pacote de outro lugar.</p>
+    <button id="btn-export-package" class="side-action">Exportar pacote (.json)</button>
+    <label style="display:block;margin-top:12px;font-size:13px;color:var(--text-dim);">Colar pacote para importar</label>
+    <textarea id="marketplace-import" rows="6" placeholder='{"forjaPackage":"1", ...}'></textarea>
+    <button id="btn-import-package" style="margin-top:8px;">Importar</button>
+    <div class="modal-actions">
+      <button id="btn-close-marketplace" class="ghost">Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Modal: confirmação de operação irreversível -->
+  <dialog id="modal-confirm">
+    <h2 id="confirm-title">Confirmar operação</h2>
+    <pre id="confirm-command" class="confirm-command"></pre>
+    <p class="modal-hint">Essa operação pode ser irreversível. Confirma a execução?</p>
+    <div class="modal-actions">
+      <button id="btn-confirm-no" class="ghost">Cancelar</button>
+      <button id="btn-confirm-yes" class="danger">Executar</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/memory.js"></script>
+  <script type="module" src="js/providers.js"></script>
+  <script type="module" src="js/mcp-client.js"></script>
+  <script type="module" src="js/connectors.js"></script>
+  <script type="module" src="js/termux-bridge.js"></script>
+  <script type="module" src="js/permissions.js"></script>
+  <script type="module" src="js/hooks.js"></script>
+  <script type="module" src="js/roles.js"></script>
+  <script type="module" src="js/project.js"></script>
+  <script type="module" src="js/marketplace.js"></script>
+  <script type="module" src="js/orchestrator.js"></script>
+  <script type="module" src="js/commands.js"></script>
+  <script type="module" src="js/tools.js"></script>
+  <script type="module" src="js/agent.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
